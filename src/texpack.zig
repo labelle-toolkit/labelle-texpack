@@ -10,10 +10,7 @@ const std = @import("std");
 const maxrects = @import("maxrects.zig");
 const atlas_json = @import("atlas_json.zig");
 
-const c = @cImport({
-    @cInclude("stb_image.h");
-    @cInclude("stb_image_write.h");
-});
+const c = @import("stb.zig");
 
 pub const Options = struct {
     /// Transparent gap reserved to the right/bottom of each sprite, px.
@@ -82,9 +79,9 @@ pub fn packDir(
     const png_bytes = try renderSheetPng(allocator, sprites.items, sheet.w, sheet.h);
     defer allocator.free(png_bytes);
 
-    const png_name = try std.fmt.allocPrint(allocator, "{s}.atlas.png", .{name});
+    const png_name = try allocator.print("{s}.atlas.png", .{name});
     defer allocator.free(png_name);
-    const json_name = try std.fmt.allocPrint(allocator, "{s}.atlas.json", .{name});
+    const json_name = try allocator.print("{s}.atlas.json", .{name});
     defer allocator.free(json_name);
 
     // Stable JSON frame order regardless of the size-sorted placement.
@@ -173,7 +170,7 @@ fn scanInto(
         const rel_key = if (rel.len == 0)
             try allocator.dupe(u8, entry.name)
         else
-            try std.fmt.allocPrint(allocator, "{s}/{s}", .{ rel, entry.name });
+            try allocator.print("{s}/{s}", .{ rel, entry.name });
         errdefer allocator.free(rel_key);
 
         if (entry.kind == .directory) {
